@@ -1,0 +1,71 @@
+---
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f3ed">
+    <meta name="description" content="Download and preview the FILMS multilingual word-frequency dataset.">
+    <title>Data | FILMS Word Frequency Dataset</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="assets/js/main.js" defer></script>
+  </head>
+  <body>
+    {% include header.html current="data" %}
+
+    <main>
+      <section class="section alt" id="data">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Data access</p>
+              <h1>Get the data.</h1>
+            </div>
+            <p class="section-lead">Download the published files from a GitHub Release. Dataset files are not included when you clone the website repository.</p>
+          </div>
+
+          <div class="data-grid">
+            <article class="download-card">
+              <div>
+                <span class="file-type">TSV · TAB-SEPARATED</span>
+                <h2>Research data</h2>
+                <p>Tab-separated values for analysis in research tools and spreadsheets.</p>
+              </div>
+              <a class="button" id="tsv-download" href="https://github.com/elisavetas/FILMS-Dataset/releases/latest/download/dataset.tsv">Download TSV</a>
+            </article>
+            <article class="download-card">
+              <div>
+                <span class="file-type">XLSX · EXCEL</span>
+                <h2>Spreadsheet edition</h2>
+                <p>Excel workbook for browsing the published dataset.</p>
+              </div>
+              <a class="button secondary" id="excel-download" href="https://github.com/elisavetas/FILMS-Dataset/releases/latest/download/dataset.xlsx">Download Excel</a>
+            </article>
+          </div>
+          <p class="data-status" id="data-status" role="status">These links point to dataset.tsv and dataset.xlsx in the latest GitHub Release. They will work after a release containing those files is published. Release attachments are excluded from clones. A live preview is not provided because browsers cannot fetch GitHub Release assets for this page's preview.</p>
+
+          <div class="preview-shell">
+            <div class="preview-toolbar">
+              <strong>Dataset preview</strong>
+              <span id="preview-count">No live preview</span>
+            </div>
+            <div class="preview-message" id="preview-message">
+              <p>The TSV is distributed as a GitHub Release asset, so this page does not load it for an in-browser preview. Use the download link above to inspect the data.</p>
+            </div>
+            <div class="table-scroll">
+              <table class="preview-table" id="preview-table" hidden>
+                <caption class="sr-only">Preview of the published dataset</caption>
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="citation-help">For variable definitions and methodology, see the <a href="documentation.html">dataset documentation</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    {% include footer.html top="#data" %}
+  </body>
+</html>
