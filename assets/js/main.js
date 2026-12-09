@@ -710,7 +710,7 @@
           <td>${file.branch === "ling_info" ? "Yes" : "No"}</td>
           <td>${file.resource_level || ""}</td>
           <td>${formatBytes(file.size_bytes)}</td>
-          <td><a href="${file.url}" target="_blank" style="font-size: 12px; white-space: nowrap;">Direct link â†—</a></td>
+          <td><a href="${file.url}" target="_blank" style="font-size: 12px; white-space: nowrap;">Direct link ⬈</a></td>
         </tr>
       `)
       .join("");
