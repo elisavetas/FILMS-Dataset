@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f3ed">
-    <meta name="description" content="Download and preview the FILMS multilingual word-frequency dataset.">
+    <meta name="description" content="Download the FILMS multilingual word-frequency dataset.">
     <title>Data | FILMS Word Frequency Dataset</title>
     <link rel="stylesheet" href="assets/css/styles.css">
     <script src="assets/js/main.js" defer></script>
@@ -20,47 +20,172 @@
           <div class="section-heading">
             <div>
               <p class="section-kicker">Data access</p>
-              <h1>Get the data.</h1>
+              <h1>Download the data.</h1>
             </div>
-            <p class="section-lead">Download the published files from a GitHub Release. Dataset files are not included when you clone the website repository.</p>
+            <p class="section-lead">Browse and download FILMS dataset files organized by language and resource level.
+              <br/>
+              Need multiple files? Unfortunately, we're unable to provide a batch download, but you can skip ahead to the <a href="#browse-all-files" class="browse-link">file browser table</a> where you can search, filter, and download a list of links to all matching files.</p>
           </div>
 
-          <div class="data-grid">
-            <article class="download-card">
-              <div>
-                <span class="file-type">TSV · TAB-SEPARATED</span>
-                <h2>Research data</h2>
-                <p>Tab-separated values for analysis in research tools and spreadsheets.</p>
-              </div>
-              <a class="button" id="tsv-download" href="https://github.com/elisavetas/FILMS-Dataset/releases/latest/download/dataset.tsv">Download TSV</a>
-            </article>
-            <article class="download-card">
-              <div>
-                <span class="file-type">XLSX · EXCEL</span>
-                <h2>Spreadsheet edition</h2>
-                <p>Excel workbook for browsing the published dataset.</p>
-              </div>
-              <a class="button secondary" id="excel-download" href="https://github.com/elisavetas/FILMS-Dataset/releases/latest/download/dataset.xlsx">Download Excel</a>
-            </article>
-          </div>
-          <p class="data-status" id="data-status" role="status">These links point to dataset.tsv and dataset.xlsx in the latest GitHub Release. They will work after a release containing those files is published. Release attachments are excluded from clones. A live preview is not provided because browsers cannot fetch GitHub Release assets for this page's preview.</p>
+          <div class="browser-controls">
+            <div class="search-box">
+              <input 
+                type="text" 
+                id="language-search" 
+                placeholder="Search languages..." 
+                class="search-input"
+              >
+            </div>
 
-          <div class="preview-shell">
-            <div class="preview-toolbar">
-              <strong>Dataset preview</strong>
-              <span id="preview-count">No live preview</span>
+            <div class="filters">
+              <div class="filter-group">
+                <label for="filter-resource">Filter by resource level:</label>
+                <select id="filter-resource">
+                  <option value="">All levels</option>
+                  <option value="very_high">Very high</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
             </div>
-            <div class="preview-message" id="preview-message">
-              <p>The TSV is distributed as a GitHub Release asset, so this page does not load it for an in-browser preview. Use the download link above to inspect the data.</p>
+          </div>
+
+          <div id="language-cards-container" class="language-cards">
+            <div class="loading" style="text-align: center; padding: 2rem;">Loading languages...</div>
+          </div>
+
+          <hr style="margin: 40px 0; border: none; border-top: 1px solid var(--line);">
+
+          <div id="browse-all-files">
+            <h2 style="margin-top: 0;">Browse all files</h2>
+            <p style="color: var(--muted); font-size: 14px;">Search and filter all available files. Download a list of links for the ones you want.</p>
+            
+            <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end;">
+              <div style="flex: 1; min-width: 200px;">
+                <label for="files-search" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--muted);">Search files</label>
+                <input 
+                  type="text" 
+                  id="files-search" 
+                  placeholder="Quick search..." 
+                  style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px;"
+                >
+              </div>
+              <button id="toggle-filters-btn" type="button" style="padding: 8px 16px; background: var(--gold); color: var(--ink); border: none; border-radius: 4px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                Show Filters
+              </button>
+              <button id="download-links-btn" type="button" style="padding: 8px 16px; background: var(--green); color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                Download Links for Selected
+              </button>
             </div>
-            <div class="table-scroll">
-              <table class="preview-table" id="preview-table" hidden>
-                <caption class="sr-only">Preview of the published dataset</caption>
-                <thead></thead>
-                <tbody></tbody>
+
+            <!-- Filter Panel -->
+            <div id="filters-panel" style="display: none; background: rgba(139, 111, 71, 0.05); padding: 16px; border-radius: 6px; margin-bottom: 16px; gap: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Language</label>
+                <div id="filter-language-checkboxes" style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto;">
+                </div>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Data Type</label>
+                <select id="filter-data-type" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Processing</label>
+                <select id="filter-processing" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Format</label>
+                <select id="filter-format" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Resource Level</label>
+                <div id="filter-resource-level-checkboxes" style="display: flex; flex-direction: column; gap: 6px;">
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px;">
+                    <input type="checkbox" value="low" class="resource-level-checkbox">
+                    <span>Low</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px;">
+                    <input type="checkbox" value="medium" class="resource-level-checkbox">
+                    <span>Medium</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px;">
+                    <input type="checkbox" value="high" class="resource-level-checkbox">
+                    <span>High</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px;">
+                    <input type="checkbox" value="very_high" class="resource-level-checkbox">
+                    <span>Very High</span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Pronunciation</label>
+                <select id="filter-pron" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All</option>
+                  <option value="with_pron">With Pronunciations</option>
+                  <option value="without_pron">Without Pronunciations</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Annotated</label>
+                <select id="filter-annotated" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Spell Checked</label>
+                <select id="filter-spell-checked" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-bottom: 12px; font-size: 12px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="checkbox" id="select-all-files" style="cursor: pointer;">
+                <span>Select all filtered</span>
+              </label>
+              <span id="selection-count" style="color: var(--muted);">0 selected</span>
+            </div>
+            
+            <div class="table-scroll" style="max-height: 500px;">
+              <table class="files-table" id="files-table">
+                <caption class="sr-only">FILMS dataset files browser</caption>
+                <thead>
+                  <tr>
+                    <th style="width: 30px;"><input type="checkbox" id="select-all-header" style="cursor: pointer;"></th>
+                    <th>Language</th>
+                    <th>File name</th>
+                    <th>Data type</th>
+                    <th>Processing</th>
+                    <th>Format</th>
+                    <th>Annotated</th>
+                    <th>Resource Level</th>
+                    <th>Size</th>
+                    <th>Download</th>
+                  </tr>
+                </thead>
+                <tbody id="files-tbody">
+                  <tr class="loading">
+                    <td colspan="8" style="text-align: center; padding: 2rem;">Loading files...</td>
+                  </tr>
+                </tbody>
               </table>
             </div>
           </div>
+
+          <p class="data-status" id="data-status" role="status">Files are hosted on GitHub Releases and can be downloaded individually.</p>
           <p class="citation-help">For variable definitions and methodology, see the <a href="documentation.html">dataset documentation</a>.</p>
         </div>
       </section>
