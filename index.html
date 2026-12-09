@@ -1,3 +1,5 @@
+---
+---
 <!doctype html>
 <html lang="en">
   <head>
@@ -10,36 +12,16 @@
     <script src="assets/js/main.js" defer></script>
   </head>
   <body>
-    <div class="topline" aria-hidden="true"></div>
-    <header class="site-header">
-      <div class="container nav-shell">
-        <a class="wordmark" href="#home" aria-label="FILMS Dataset home">
-          <img class="wordmark-logo" src="assets/img/FILMS_logo.png" alt="FILMS Dataset Logo">
-          <span class="wordmark-copy">
-            <strong>FILMS Dataset</strong>
-            <span>Open research data</span>
-          </span>
-        </a>
-        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-        <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#data">Data</a>
-          <a href="#documentation">Documentation</a>
-          <a href="#visualizations">Visualizations</a>
-          <a href="#citation">Citation</a>
-          <a href="#contributions">Contribute</a>
-        </nav>
-      </div>
-    </header>
+    {% include header.html %}
 
     <main>
       <section class="hero" id="home">
         <div class="container hero-inner">
           <p class="eyebrow">Word Frequency Dataset</p>
           <h1><em>F</em>requency <em>I</em>PA <em>M</em>ulti<em>L</em>ingual <em>S</em>ubtitles</h1>
-          <p class="hero-copy">Welcome to the FILMS dataset. This site is a public home for the dataset, its documentation, and tools for exploring the published data. Dataset scope and research objectives will be added when verified project information is available.</p>
+          <p class="hero-copy">Welcome to the FILMS dataset. This site is a public home for the dataset and its documentation.</p>
           <div class="hero-links">
-            <a class="button" href="#data">Explore the data <span aria-hidden="true">↓</span></a>
+            <a class="button" href="data.html">Download the data</a>
             <a class="button secondary" href="#about">About this project</a>
           </div>
         </div>
@@ -49,98 +31,30 @@
         <div class="container">
           <div class="section-heading">
             <div>
-              <p class="section-kicker">01 / About</p>
+              <p class="section-kicker">About</p>
               <h2>A resource for<br>researchers.</h2>
             </div>
-            <p class="section-lead">FILMS is an open-source dataset intended to provide word frequency data for psycholinguistic research. Verified details about the dataset’s scope, background, and research objectives have not yet been provided.</p>
+            <p class="section-lead">FILMS is a collection of word-frequency lists for 94 language subsets derived from movie subtitles (OpenSubtitles v2024).</p>
           </div>
           <div class="about-grid">
             <div class="prose">
-              <p>This site is designed to make the project’s data and supporting materials easy to find, inspect, and cite. It will grow as the dataset and its documentation are published.</p>
-              <p>To avoid misrepresenting the research, this page does not infer a subject area, collection period, population, or methodology. Consult the project maintainers for authoritative information until those details are documented here.</p>
+              <p>Word frequency plays an important role in diverse areas of psychology research, such as reading, memory, and word processing, with researchers traditionally relying on existing word-frequency datasets for their investigations. However, not all datasets are created equal, and factors such as data source and language domain can significantly impact research outcomes. This is particularly problematic for cross-linguistic research, where experimental material needs to be comparable across languages. Frequency databases derived from written texts have limitations in their representation of everyday language use, since people speak differently than they write. Recent research highlights the effectiveness of word frequency data derived from movie subtitles, particularly for datasets exceeding 16 million words. Building on these findings, we introduce the multilingual word-frequency dataset <b>FILMS</b>.</p>
+              <p>FILMS is comprised of 94 language subsets derived from open-source subtitles, with 46 of them based on over 16 million words. In addition to word frequencies, FILMS provides character n-gram frequencies, pronunciation information, and linguistic and morphological information when possible.</p>
             </div>
             <aside class="fact-card">
-              <h3>Project information</h3>
-              <p>Dataset scope and background are awaiting verified project documentation. No records are currently included in this repository.</p>
+              <h3>Resources used for the dataset</h3>
+              <ul>
+                <li><b><a href="https://opus.nlpl.eu/datasets/OpenSubtitles">OpenSubtitles v2024</a></b>: A movie subtitles corpus collected from <a href="https://www.opensubtitles.org/">OpenSubtitles.org</a></li>
+                <li><b><a href="https://kaikki.org/">Kaikki archive</a></b>: An archive of structured data extracted from
+<a href="https://www.wiktionary.org/">Wiktionary</a> (Wikipedia’s dictionary) using their own extraction tool <a href="https://github.com/tatuylonen/wiktextract">Wiktextract</a></li>
+              </ul>
+              <h3>Python libraries used for the dataset</h3>
+              <ul>
+                <li><b><a href="https://spacy.io/">spaCy</a></b>: A library for advanced Natural Language Processing in Python</li>
+                <li><b><a href="https://github.com/pyenchant/pyenchant">PyEnchant</a></b>: A spell-checking library for Python incl. <a href="http://aspell.net/">Aspell</a>, <a href="https://hunspell.github.io/">Hunspell</a> and <a href="https://voikko.puimula.org/">Voikko</a></li>
+                <li><b><a href="https://pypi.org/project/pyicu">PyICU</a></b>: ICU library for Python</li>
+              </ul>
             </aside>
-          </div>
-        </div>
-      </section>
-
-      <section class="section alt" id="data">
-        <div class="container">
-          <div class="section-heading">
-            <div>
-              <p class="section-kicker">02 / Data access</p>
-              <h2>Get the data.</h2>
-            </div>
-            <p class="section-lead">Download the published files or inspect a small preview before using the data. The original source files should be preserved when new versions are published.</p>
-          </div>
-
-          <div class="data-grid">
-            <article class="download-card">
-              <div>
-                <span class="file-type">TSV · TAB-SEPARATED</span>
-                <h3>Research data</h3>
-                <p>Tab-separated values for analysis in research tools and spreadsheets.</p>
-              </div>
-              <a class="button" id="tsv-download" aria-disabled="true">Not published yet</a>
-            </article>
-            <article class="download-card">
-              <div>
-                <span class="file-type">XLSX · EXCEL</span>
-                <h3>Spreadsheet edition</h3>
-                <p>Excel workbook for browsing the published dataset.</p>
-              </div>
-              <a class="button secondary" id="excel-download" aria-disabled="true">Not published yet</a>
-            </article>
-          </div>
-          <p class="data-status" id="data-status" role="status">Dataset files are not included yet. Download links, preview columns, and charts will become available when the verified TSV and Excel files are published.</p>
-
-          <div class="preview-shell">
-            <div class="preview-toolbar">
-              <strong>Dataset preview</strong>
-              <span id="preview-count">Waiting for the published TSV file</span>
-            </div>
-            <div class="preview-message" id="preview-message">
-              <p>No dataset file is available to preview yet. The preview will show actual column names and records from the published TSV; no sample data is fabricated.</p>
-            </div>
-            <div class="table-scroll">
-              <table class="preview-table" id="preview-table" hidden>
-                <caption class="sr-only">Preview of the published dataset</caption>
-                <thead></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="documentation">
-        <div class="container">
-          <div class="section-heading">
-            <div>
-              <p class="section-kicker">03 / Documentation</p>
-              <h2>Understand<br>the data.</h2>
-            </div>
-            <p class="section-lead">Definitions and methodology are essential to responsible reuse. They will be published here when the research team supplies verified documentation.</p>
-          </div>
-          <div class="docs-grid">
-            <article class="doc-card">
-              <span class="number">A</span>
-              <h3>Variables</h3>
-              <p>A variable dictionary has not been supplied. Field names and definitions will be shown here from verified documentation.</p>
-            </article>
-            <article class="doc-card">
-              <span class="number">B</span>
-              <h3>Definitions</h3>
-              <p>Terms, coding rules, and category definitions are awaiting source material from the project team.</p>
-            </article>
-            <article class="doc-card">
-              <span class="number">C</span>
-              <h3>Methodology</h3>
-              <p>Collection, processing, and quality-control methods are not yet documented in this repository.</p>
-            </article>
           </div>
         </div>
       </section>
@@ -149,23 +63,23 @@
         <div class="container">
           <div class="section-heading">
             <div>
-              <p class="section-kicker">04 / Explore</p>
+              <p class="section-kicker">Explore</p>
               <h2>See the data.</h2>
             </div>
-            <p class="section-lead">Exploratory charts are generated only from published data. Numeric distributions will appear here when the verified TSV file is available.</p>
+            <p class="section-lead">The dataset is distributed as a GitHub Release asset, which this page does not load for in-browser charts.</p>
           </div>
           <div class="visuals-layout">
             <article class="chart-card">
-              <h3 id="chart-title">Dataset overview</h3>
-              <p id="chart-subtitle">A chart will be generated from the published dataset when available.</p>
+              <h3 id="chart-title">Charts unavailable</h3>
+              <p id="chart-subtitle">Download the dataset from the Data page to explore its values.</p>
               <div class="chart-placeholder" id="chart-message" role="status">
-                <p>No dataset is available to chart yet. Charts will be computed from actual published values rather than illustrative or invented results.</p>
+                <p>Release assets cannot be loaded by this page's browser-based chart. No sample or illustrative data is shown.</p>
               </div>
               <div id="numeric-chart" hidden></div>
             </article>
             <aside class="chart-aside">
               <h3>About these charts</h3>
-              <p>Charts are descriptive summaries of the published TSV only. They are not inferential analyses and do not replace the documented methodology or the source data.</p>
+              <p>Use the downloaded source data for analysis. Any future charts must describe verified dataset values and not replace the documented methodology or source data.</p>
             </aside>
           </div>
         </div>
@@ -175,15 +89,55 @@
         <div class="container">
           <div class="section-heading">
             <div>
-              <p class="section-kicker">05 / Citation</p>
+              <p class="section-kicker">Citation</p>
               <h2>Give credit<br>to the research.</h2>
             </div>
             <p class="section-lead">Please cite the dataset when using it in publications, presentations, or other research outputs.</p>
           </div>
           <div class="citation-box">
-            <p>A verified citation has not yet been provided. Please contact the project maintainers for citation details before citing the dataset.</p>
+            <fieldset class="citation-switcher">
+              <legend>Choose a citation format</legend>
+              <input class="sr-only" type="radio" name="citation-format" id="citation-apa" checked>
+              <label for="citation-apa">APA</label>
+              <input class="sr-only" type="radio" name="citation-format" id="citation-bibtex">
+              <label for="citation-bibtex">BibTeX</label>
+              <input class="sr-only" type="radio" name="citation-format" id="citation-ris">
+              <label for="citation-ris">RIS</label>
+
+              <div class="citation-panel" id="citation-panel-apa" role="region" aria-label="APA citation">
+                <pre><code id="citation-text-apa">Sineva, E., Chilson, S., &amp; Schmalz, X. (2026). FILMS: Word Frequency IPA MultiLingual Subtitles Dataset (Version 2.0.0) [Dataset]. https://doi.org/10.17605/OSF.IO/RD7P6</code></pre>
+                <button class="button secondary citation-copy" type="button" data-copy-target="citation-text-apa" data-format="APA">Copy APA</button>
+              </div>
+              <div class="citation-panel" id="citation-panel-bibtex" role="region" aria-label="BibTeX citation">
+                <pre><code id="citation-text-bibtex">@misc{Sineva2026FILMS,
+    author = {Sineva, Elizaveta and Chilson, Sara and Schmalz, Xenia},
+    title = {% raw %}{{FILMS: Word Frequency IPA MultiLingual Subtitles Dataset}}{% endraw %},
+    year = {2026},
+    howpublished = {Dataset},
+    version = {2.0.0},
+    doi = {10.17605/OSF.IO/RD7P6},
+    url = {https://elisavetas.github.io/FILMS-Dataset/}
+  }</code></pre>
+                <button class="button secondary citation-copy" type="button" data-copy-target="citation-text-bibtex" data-format="BibTeX">Copy BibTeX</button>
+              </div>
+              <div class="citation-panel" id="citation-panel-ris" role="region" aria-label="RIS citation">
+                <pre><code id="citation-text-ris">TY  - DATA
+AU  - Sineva, Elizaveta
+AU  - Chilson, Sara
+AU  - Schmalz, Xenia
+PY  - 2026
+DA  - 2026/09/02
+TI  - FILMS: Word Frequency IPA MultiLingual Subtitles Dataset
+ET  - 2.0.0
+DO  - 10.17605/OSF.IO/RD7P6
+UR  - https://elisavetas.github.io/FILMS-Dataset/
+ER  -</code></pre>
+                <button class="button secondary citation-copy" type="button" data-copy-target="citation-text-ris" data-format="RIS">Copy RIS</button>
+              </div>
+            </fieldset>
+            <p class="citation-copy-status" id="citation-copy-status" role="status" aria-live="polite"></p>
           </div>
-          <p class="citation-help">The project team should add the authoritative creator names, publication year, dataset title, version, repository or publisher, and persistent identifier when available.</p>
+          <p class="citation-help">Citations use the dataset metadata provided in <a href="CITATION.cff">CITATION.cff</a>. Please check that the citation style matches your publisher’s requirements.</p>
         </div>
       </section>
 
@@ -191,7 +145,7 @@
         <div class="container">
           <div class="section-heading">
             <div>
-              <p class="section-kicker">06 / Contributions</p>
+              <p class="section-kicker">Contributions</p>
               <h2>Help improve<br>the resource.</h2>
             </div>
             <p class="section-lead">Careful corrections and documented additions help make research data more useful. Please include enough context for maintainers to review a proposed change.</p>
@@ -212,11 +166,6 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>FILMS Dataset · Public-facing research data resource<br>Website created with AI assistance using GitHub Copilot; the dataset was not AI-generated.<br>Project details and data will be updated as verified materials become available.</p>
-        <a class="back-top" href="#home">Back to top ↑</a>
-      </div>
-    </footer>
+    {% include footer.html top="#home" %}
   </body>
 </html>
