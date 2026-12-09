@@ -1,6 +1,28 @@
 ﻿(() => {
   "use strict";
 
+  // Get the base path for asset URLs (handles both local and GitHub Pages deployment)
+  function getBasePath() {
+    // Get the directory containing this script
+    const script = document.currentScript || Array.from(document.scripts).pop();
+    if (!script) return '';
+    
+    // For GitHub Pages deployment, the script will be at /FILMS-Dataset/assets/js/main.js
+    // We want to return /FILMS-Dataset/ so we can access /FILMS-Dataset/assets/
+    const scriptPath = script.src;
+    const match = scriptPath.match(/^(.*?)assets\/js\/main\.js/);
+    if (match) {
+      return match[1];
+    }
+    return '';
+  }
+
+  const basePath = getBasePath();
+
+  function createAssetUrl(path) {
+    return basePath + path;
+  }
+
   const menuToggle = document.querySelector("#menu-toggle");
   const navigation = document.querySelector("#site-nav");
 
@@ -73,8 +95,8 @@
   async function loadStats() {
     try {
       // Load both raw and filtered stats
-      const rawResponse = await fetch("assets/tsv/raw_stats.tsv");
-      const filteredResponse = await fetch("assets/tsv/filtered_stats.tsv");
+      const rawResponse = await fetch(createAssetUrl("assets/tsv/raw_stats.tsv"));
+      const filteredResponse = await fetch(createAssetUrl("assets/tsv/filtered_stats.tsv"));
       
       if (!rawResponse.ok || !filteredResponse.ok) return;
       
@@ -134,7 +156,7 @@
 
   async function loadCatalog() {
     try {
-      const response = await fetch("assets/catalog.json");
+      const response = await fetch(createAssetUrl("assets/catalog.json"));
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} loading catalog.json`);
       }
