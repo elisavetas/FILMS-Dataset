@@ -1,0 +1,82 @@
+# CITATION.cff
+# Format reference: https://citation-file-format.github.io/
+
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+type: dataset
+
+# Official title of the dataset
+title: "FILMS: A Multilingual Word Frequency Dataset Based on Film Subtitles with Pronunciation Transcriptions"
+
+# One entry per author, in citation order
+# Use "family-names" + "given-names" for people, or "name" for an organization
+authors:
+  - family-names: "Sineva"
+    given-names: "Elizaveta"
+    orcid: "https://orcid.org/0009-0008-3905-5400"
+    affiliation: "Self-Learning Systems Lab, University of Cologne, Cologne, Germany"
+
+  - family-names: "Chilson"
+    given-names: "Sara"
+    orcid: "https://orcid.org/0009-0001-1755-8110"
+    affiliation: "LMU Klinikum, LMU Munich, Munich, Germany"
+
+  - family-names: "Schmalz"
+    given-names: "Xenia"
+    orcid: "https://orcid.org/0000-0002-3365-257X"
+    affiliation: "Dresden University of Technology, Dresden, Germany"
+
+
+# Version of the dataset being cited
+version: "2.0.0"
+
+# Release date in YYYY-MM-DD format
+date-released: "2026-09-02"
+
+# Persistent identifier (from OSF) without the URL prefix
+doi: "10.17605/OSF.IO/RD7P6"
+
+# Landing page of the dataset (the GitHub Pages site)
+url: "https://elisavetas.github.io/FILMS-Dataset/"
+
+# Location of the source repository
+repository-code: "https://github.com/elisavetas/FILMS-Dataset"
+
+# SPDX license identifier (https://spdx.org/licenses/)
+license: "CC-BY-4.0"
+
+# Short description of the dataset
+abstract: "FILMS (Word Frequency IPA MultiLingual Subtitles Dataset) is a multilingual word-frequency dataset derived from movie subtitle data from the OpenSubtitles v2024 corpus based on https://www.opensubtitles.org/. The dataset (v2) includes raw frequency data as well as versions filtered using Zipf value threshold of 4, spell-checking systems through PyEnchant (Hunspell, Aspell, Voikko) and words available in the Kaikki/Wiktionary-derived lexical data. Filtered word-frequency files additionally include pronunciation information derived from Kaikki / Wiktionary where available. Character n-gram frequency data (n=1-4) are also provided. Additionally, the annotated subset of FILMS v2 provides linguistic information for each word extracted using spaCy, which includes lemma, part-of-speech tag (UPOS and language-specific), morphological features, and whether a given word is a stop word."
+
+keywords:
+  - "word frequency"
+  - "lexical decision"
+  - "subtitles"
+  - "Zipf scale"
+  - "phonetic transcription"
+
+# Paper citation for the dataset (not available yet)
+# preferred-citation:
+#   type: article
+#   title: "FILMS: A Multilingual Word Frequency Dataset Based on Film Subtitles with Pronunciation Transcriptions"
+#   authors:
+#     - family-names: "Sineva"
+#       given-names: "Elizaveta"
+#       orcid: "https://orcid.org/0009-0008-3905-5400"
+#       affiliation: "Self-Learning Systems Lab, University of Cologne, Cologne, Germany"
+
+#     - family-names: "Chilson"
+#       given-names: "Sara"
+#       orcid: "https://orcid.org/0009-0001-1755-8110"
+#       affiliation: "LMU Klinikum, LMU Munich, Munich, Germany"
+
+#     - family-names: "Schmalz"
+#       given-names: "Xenia"
+#       orcid: "https://orcid.org/0000-0002-3365-257X"
+#       affiliation: "Dresden University of Technology, Dresden, Germany"
+#   journal: "[Journal name]"
+#   year: [YYYY]
+#   volume: [Volume]
+#   start: [First page]
+#   end: [Last page]
+#   doi: "[10.xxxx/xxxxx]"
