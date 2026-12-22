@@ -208,10 +208,21 @@
       renderLanguageCards();
       renderFileTable();
       setupEventListeners();
+      
+      // Set default version filter to latest (v2.0.0)
+      const versionFilter = document.getElementById("filter-version");
+      if (versionFilter) {
+        const options = Array.from(versionFilter.options).map(opt => opt.value).filter(val => val !== "");
+        const latestVersion = options.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
+        if (latestVersion) {
+          versionFilter.value = latestVersion;
+          renderFileTable();
+        }
+      }
     } catch (error) {
       console.error("Catalog load error:", error);
       cardsContainer.innerHTML = `<div style="color: var(--error, #d32f2f); padding: 2rem;">Error loading catalog: ${error.message}</div>`;
-      filesTbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--error, #d32f2f); padding: 2rem;">Error loading catalog: ${error.message}</td></tr>`;
+      filesTbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--error, #d32f2f); padding: 2rem;">Error loading catalog: ${error.message}</td></tr>`;
     }
   }
 
@@ -773,6 +784,7 @@
     const filterDataType = document.getElementById("filter-data-type")?.value || "";
     const filterProcessing = document.getElementById("filter-processing")?.value || "";
     const filterFormat = document.getElementById("filter-format")?.value || "";
+    const filterVersion = document.getElementById("filter-version")?.value || "";
     
     // Get selected resource levels from checkboxes
     const selectedResourceLevels = Array.from(document.querySelectorAll(".resource-level-checkbox:checked")).map(cb => cb.value);
@@ -790,6 +802,7 @@
       const matchDataType = filterDataType === "" || file.data_type === filterDataType;
       const matchProcessing = filterProcessing === "" || file.processing === filterProcessing;
       const matchFormat = filterFormat === "" || file.format === filterFormat;
+      const matchVersion = filterVersion === "" || file.version === filterVersion;
       
       const normalizedResourceLevel = (file.resource_level || "").toLowerCase().replace(/ /g, "_");
       const matchResourceLevel = selectedResourceLevels.length === 0 || selectedResourceLevels.includes(normalizedResourceLevel);
@@ -806,11 +819,11 @@
       if (filterSpellChecked === "yes") matchSpellChecked = file.spell_checked === true;
       if (filterSpellChecked === "no") matchSpellChecked = file.spell_checked !== true;
       
-      return matchSearch && matchLanguage && matchDataType && matchProcessing && matchFormat && matchResourceLevel && matchPron && matchAnnotated && matchSpellChecked;
+      return matchSearch && matchLanguage && matchDataType && matchProcessing && matchFormat && matchVersion && matchResourceLevel && matchPron && matchAnnotated && matchSpellChecked;
     });
 
     if (filteredFiles.length === 0) {
-      filesTbody.innerHTML = `<tr><td colspan="10" style="text-align: center; padding: 2rem; color: var(--muted);">No files match your filters.</td></tr>`;
+      filesTbody.innerHTML = `<tr><td colspan="11" style="text-align: center; padding: 2rem; color: var(--muted);">No files match your filters.</td></tr>`;
       return;
     }
 
@@ -821,6 +834,7 @@
             <input type="checkbox" class="file-checkbox" data-file-id="${file.file}" style="cursor: pointer;" ${selectedFiles.has(file.file) ? 'checked' : ''}>
           </td>
           <td><strong>${file.language}</strong><br><small>${file.iso_code}</small></td>
+          <td>${file.version || ""}</td>
           <td><code style="font-size: 0.85em; word-break: break-word;">${file.file}</code></td>
           <td>${(file.data_type || "").replace(/_/g, " ")}</td>
           <td>${file.processing || ""}</td>
@@ -881,6 +895,7 @@
     const dataTypes = [...new Set(allFiles.map(f => f.data_type))].sort();
     const processing = [...new Set(allFiles.map(f => f.processing))].sort();
     const formats = [...new Set(allFiles.map(f => f.format))].sort();
+    const versions = [...new Set(allFiles.map(f => f.version))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
     const resourceLevels = [...new Set(allFiles.map(f => (f.resource_level || "").toLowerCase().replace(/ /g, "_")))].sort();
 
     // Specialized populateSelect for languages with checkboxes
@@ -935,6 +950,7 @@
     populateSelect("filter-data-type", dataTypes);
     populateSelect("filter-processing", processing);
     populateFormatSelect("filter-format", formats);
+    populateSelect("filter-version", versions);
   }
 
   function setupEventListeners() {
@@ -948,7 +964,7 @@
     }
     
     // Add filter listeners for dropdowns
-    const filterIds = ["filter-data-type", "filter-processing", "filter-format", "filter-pron", "filter-annotated", "filter-spell-checked"];
+    const filterIds = ["filter-data-type", "filter-processing", "filter-format", "filter-version", "filter-pron", "filter-annotated", "filter-spell-checked"];
     filterIds.forEach(id => {
       const element = document.getElementById(id);
       if (element) {

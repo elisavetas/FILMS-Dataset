@@ -144,7 +144,12 @@
             <!-- Filter Panel -->
             <div id="filters-panel" style="display: none; background: rgba(139, 111, 71, 0.05); padding: 16px; border-radius: 6px; margin-bottom: 16px; gap: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
               <div>
-                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Language</label>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Version</label>
+                <select id="filter-version" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All versions</option>
+                </select>
+              </div>
+              <div>
                 <div id="filter-language-checkboxes" style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto;">
                 </div>
               </div>
@@ -228,6 +233,7 @@
                   <tr>
                     <th style="width: 30px;"><input type="checkbox" id="select-all-header" style="cursor: pointer;"></th>
                     <th>Language</th>
+                    <th>Version</th>
                     <th>File name</th>
                     <th>Data type</th>
                     <th>Processing</th>
