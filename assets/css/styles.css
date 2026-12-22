@@ -155,6 +155,21 @@ a:focus-visible, button:focus-visible { outline: 3px solid #78bca6; outline-offs
 
 .stat-value { font-size: 14px; font-weight: 600; color: var(--ink); }
 
+.version-tabs { display: flex; gap: 8px; margin-bottom: 16px; padding-bottom: 12px; }
+
+.version-tab { padding: 6px 12px; background: transparent; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+
+.version-tab:hover { background: rgba(139, 111, 71, 0.05); border-color: var(--gold); }
+
+.version-tab.active { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+
+.version-content { animation: fadeIn 0.15s ease-out; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .data-type-section { margin-bottom: 18px; }
 
 .data-type-section:last-child { margin-bottom: 0; }
@@ -188,6 +203,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid #78bca6; outline-offs
 .processing-column { display: flex; flex-direction: column; gap: 6px; }
 
 .processing-header { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.processing-header.cleaned-header { text-transform: none; font-weight: 700; font-size: 14px; color: var(--ink); letter-spacing: 0.04em; }
 
 .processing-badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 
@@ -267,6 +284,28 @@ a:focus-visible, button:focus-visible { outline: 3px solid #78bca6; outline-offs
 .chart-aside h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 18px; font-weight: 400; }
 .chart-aside p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
 .chart-placeholder { display: grid; min-height: 165px; place-items: center; margin-top: 12px; border: 1px dashed #cbd4ce; padding: 16px; color: var(--muted); font-size: 12px; text-align: center; }
+
+.osf-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.osf-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--green-dark); color: var(--surface); border: 2px solid var(--green-dark); border-radius: 6px; font-weight: 600; font-size: 14px; transition: all 0.2s ease; text-decoration: none; }
+.osf-btn-logo { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; filter: brightness(0) invert(1); }
+.osf-btn-text { display: flex; flex-direction: column; align-items: flex-start; }
+.osf-btn-text strong { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.9; }
+.osf-btn:hover { background: var(--gold); color: var(--ink); border-color: var(--green-dark); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(107, 84, 53, 0.25); text-decoration: none; }
+.osf-btn:hover .osf-btn-logo { filter: brightness(1) invert(0); }
+.osf-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.info-paragraph { margin: 32px 0; line-height: 1.75; }
+.info-paragraph h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+.info-description { font-size: 16px; color: var(--muted); margin-bottom: 20px; }
+.resource-levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.resource-level-card { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: center; text-align: center; transition: box-shadow 0.15s, transform 0.15s; }
+.resource-level-card:hover { box-shadow: 0 4px 12px rgba(24, 43, 54, 0.12); transform: translateY(-2px); }
+.resource-level-card.resource-very_high { background: #E0F2ED; border-color: #A8D5C8; }
+.resource-level-card.resource-high { background: #E8F5ED; border-color: #B8DECC; }
+.resource-level-card.resource-medium { background: #FFF0DB; border-color: #F5D9B8; }
+.resource-level-card.resource-low { background: #FBE6E0; border-color: #F0CCBF; }
+.level-label { font-weight: 700; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+.level-definition { font-size: 14px; color: var(--muted); line-height: 1.4; }
+@media (max-width: 640px) { .osf-buttons { flex-direction: column; } .osf-btn { width: 100%; justify-content: flex-start; } }
 .chart-placeholder p { margin: 0; }
 .chart-svg { display: block; width: 100%; min-height: 170px; margin-top: 12px; overflow: visible; }
 .chart-bar { fill: #3a8770; }

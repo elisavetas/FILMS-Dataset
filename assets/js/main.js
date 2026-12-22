@@ -268,6 +268,23 @@
       });
     });
 
+    // Add event listeners to version tabs
+    document.querySelectorAll(".version-tab").forEach((tab) => {
+      tab.addEventListener("click", (e) => {
+        const version = e.currentTarget.dataset.version;
+        const card = e.currentTarget.closest(".language-card");
+        
+        // Update active tab
+        card.querySelectorAll(".version-tab").forEach(t => t.classList.remove("active"));
+        e.currentTarget.classList.add("active");
+        
+        // Show/hide version content
+        card.querySelectorAll(".version-content").forEach(content => {
+          content.style.display = content.dataset.version === version ? "block" : "none";
+        });
+      });
+    });
+
     // Add event listeners to download buttons
     document.querySelectorAll(".download-file-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -285,7 +302,7 @@
       return "";
     }
 
-    // Collect all files to get unique resource levels
+    // Collect all files to get unique resource levels and versions
     const allLangFiles = [];
     Object.entries(lang.branches).forEach(([branch, dataTypes]) => {
       Object.entries(dataTypes).forEach(([dataType, entries]) => {
@@ -295,21 +312,27 @@
 
     const fileCount = allLangFiles.length;
     
-    // Get resource level from FILTERED files specifically for card background
-    const filteredFiles = allLangFiles.filter(f => f.processing === "filtered");
-    const filteredResourceLevels = [...new Set(filteredFiles.map(f => f.resource_level))].sort();
+    // Get available versions (sorted descending so 2.0.0 comes before 1.0.0)
+    const availableVersions = [...new Set(allLangFiles.map(f => f.version))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    const defaultVersion = availableVersions.includes("2.0.0") ? "2.0.0" : availableVersions[0];
+    const latestVersion = availableVersions[0]; // Most recent version for card display
+    
+    // Get files from the latest version only for card display
+    const latestVersionFiles = allLangFiles.filter(f => f.version === latestVersion);
+    const latestFilteredFiles = latestVersionFiles.filter(f => f.processing === "filtered");
+    const latestResourceLevels = [...new Set(latestVersionFiles.map(f => f.resource_level))].sort();
     
     // Convert resource levels to CSS class format (lowercase, underscores instead of spaces)
     const normalizeResourceLevel = (level) => (level || "").toLowerCase().replace(/ /g, "_");
 
-    // Create colored badges for all resource levels with "Resource" suffix
-    const allResourceLevels = [...new Set(allLangFiles.map(f => f.resource_level))].sort();
-    const resourceBadges = allResourceLevels
+    // Create colored badges only from latest version with "Resource" suffix
+    const resourceBadges = latestResourceLevels
       .map(level => `<span class="resource-level-badge ${normalizeResourceLevel(level)}">${level || ""} Resource</span>`)
       .join("");
 
-    // Get the filtered resource level for card background (or fall back to first if no filtered)
-    const cardResourceLevelForClass = filteredResourceLevels.length > 0 ? filteredResourceLevels[0] : allResourceLevels[0];
+    // Get the filtered resource level for card background from latest version (or fall back to first if no filtered)
+    const latestFilteredResourceLevels = [...new Set(latestFilteredFiles.map(f => f.resource_level))].sort();
+    const cardResourceLevelForClass = latestFilteredResourceLevels.length > 0 ? latestFilteredResourceLevels[0] : latestResourceLevels[0];
     const cardResourceClass = cardResourceLevelForClass ? `resource-${normalizeResourceLevel(cardResourceLevelForClass)}` : "";
 
     // Get stats for this language
@@ -331,7 +354,32 @@
       </div>
     ` : "";
 
-    const contentList = createOrganizedContent(lang);
+    // Create version tabs (always show, even for single version)
+    let versionTabsHtml = "";
+    if (availableVersions.length > 0) {
+      versionTabsHtml = `
+        <div class="version-tabs">
+          ${availableVersions.map(v => `
+            <button class="version-tab ${v === defaultVersion ? "active" : ""}" data-version="${v}">
+              v${v}
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // Create content for each version
+    const versionContents = {};
+    availableVersions.forEach(version => {
+      versionContents[version] = createOrganizedContent(lang, version);
+    });
+
+    // Create version content divs (all hidden except default)
+    const versionContentsHtml = availableVersions.map(v => `
+      <div class="version-content" data-version="${v}" ${v !== defaultVersion ? 'style="display: none;"' : ''}>
+        ${versionContents[v]}
+      </div>
+    `).join("");
 
     return `
       <div class="language-card ${cardResourceClass}">
@@ -343,18 +391,23 @@
         </button>
         <div class="card-content">
           ${statsHtml}
-          ${contentList}
+          ${versionTabsHtml}
+          ${versionContentsHtml}
         </div>
       </div>
     `;
   }
 
-  function createOrganizedContent(lang) {
+  function createOrganizedContent(lang, version) {
     // Organize: Category -> Subcategory -> Processing -> Files
     const organized = {};
 
     Object.entries(lang.branches).forEach(([branch, dataTypes]) => {
       Object.entries(dataTypes).forEach(([dataType, entries]) => {
+        // Filter entries by version
+        const versionEntries = entries.filter(e => e.version === version);
+        if (versionEntries.length === 0) return;
+
         let category, subcategory;
 
         if (branch === "ling_info") {
@@ -378,7 +431,7 @@
         if (!organized[category]) organized[category] = {};
         if (!organized[category][subcategory]) organized[category][subcategory] = {};
 
-        entries.forEach((entry) => {
+        versionEntries.forEach((entry) => {
           if (!organized[category][subcategory][entry.processing]) {
             organized[category][subcategory][entry.processing] = [];
           }
@@ -427,9 +480,13 @@
     const rawFiles = processingTypes["raw"] || [];
     const filteredFiles = processingTypes["filtered"] || [];
 
-    if (rawFiles.length > 0 || filteredFiles.length > 0) {
-      html += `<div class="processing-row">`;
+    // Separate into uncleaned and cleaned for both raw and filtered
+    const uncleanedRawFiles = rawFiles.filter(f => f.cleaned === false);
+    const cleanedRawFiles = rawFiles.filter(f => f.cleaned && typeof f.cleaned === "string");
+    const uncleanedFilteredFiles = filteredFiles.filter(f => f.cleaned === false);
+    const cleanedFilteredFiles = filteredFiles.filter(f => f.cleaned && typeof f.cleaned === "string");
 
+    if (rawFiles.length > 0 || filteredFiles.length > 0) {
       // Helper to get unique resource level badges with "Resource" suffix
       const getResourceBadges = (files) => {
         const levels = [...new Set(files.map(f => f.resource_level))].sort();
@@ -439,37 +496,74 @@
           .join("");
       };
 
-      // Raw column
+      html += `<div class="processing-row">`;
+
+      // RAW COLUMN - with uncleaned/cleaned separation
       if (rawFiles.length > 0) {
         html += `<div class="processing-column">`;
         html += `<div class="processing-header">Raw</div>`;
         
-        // Check if filtered has more than 2 filter tags (resource badges + tags on same line may wrap)
-        const hasFilteredTags = filteredFiles.length > 0 && getFilterTags(filteredFiles).length > 2;
-        const paddingStyle = hasFilteredTags ? ' style="padding-bottom: calc(6px + 28px);"' : '';
+        // Uncleaned raw files
+        if (uncleanedRawFiles.length > 0) {
+          html += `<div class="processing-tags-line">${getResourceBadges(uncleanedRawFiles)}</div>`;
+          html += getStatsHtml(lang, "raw", subcategory, uncleanedRawFiles);
+          html += createPronFormatSections(uncleanedRawFiles);
+        }
         
-        html += `<div class="processing-tags-line"${paddingStyle}>${getResourceBadges(rawFiles)}</div>`;
-        html += getStatsHtml(lang, "raw", subcategory);
-        html += createPronFormatSections(rawFiles);
+        // Divider if we have both uncleaned and cleaned
+        if (uncleanedRawFiles.length > 0 && cleanedRawFiles.length > 0) {
+          html += `<div style="margin: 12px 0; border-top: 1px solid rgba(139, 111, 71, 0.1);"></div>`;
+        }
+        
+        // Cleaned raw files
+        if (cleanedRawFiles.length > 0) {
+          html += `<div class="processing-header cleaned-header">${cleanedRawFiles[0].cleaned}</div>`;
+          html += `<div class="processing-tags-line">${getResourceBadges(cleanedRawFiles)}</div>`;
+          html += getStatsHtml(lang, "raw", subcategory, cleanedRawFiles);
+          html += createPronFormatSections(cleanedRawFiles);
+        }
+        
         html += `</div>`;
       }
 
-      // Filtered column
+      // FILTERED COLUMN - with uncleaned/cleaned separation
       if (filteredFiles.length > 0) {
         html += `<div class="processing-column">`;
         html += `<div class="processing-header">Filtered</div>`;
         
-        // Get resource badges and filter tags on same line
-        const resourceBadgesHtml = getResourceBadges(filteredFiles);
-        const filterTags = getFilterTags(filteredFiles);
-        const filterTagsHtml = filterTags.length > 0 
-          ? filterTags.map(tag => `<span class="filter-tag">${tag}</span>`).join("")
-          : "";
+        // Unfiltered files with filter tags
+        if (uncleanedFilteredFiles.length > 0) {
+          const resourceBadgesHtml = getResourceBadges(uncleanedFilteredFiles);
+          const filterTags = getFilterTags(uncleanedFilteredFiles);
+          const filterTagsHtml = filterTags.length > 0 
+            ? filterTags.map(tag => `<span class="filter-tag">${tag}</span>`).join("")
+            : "";
+          
+          html += `<div class="processing-tags-line">${resourceBadgesHtml}${filterTagsHtml}</div>`;
+          html += getStatsHtml(lang, "filtered", subcategory, uncleanedFilteredFiles);
+          html += createPronFormatSections(uncleanedFilteredFiles);
+        }
         
-        html += `<div class="processing-tags-line">${resourceBadgesHtml}${filterTagsHtml}</div>`;
+        // Divider if we have both uncleaned and cleaned
+        if (uncleanedFilteredFiles.length > 0 && cleanedFilteredFiles.length > 0) {
+          html += `<div style="margin: 12px 0; border-top: 1px solid rgba(139, 111, 71, 0.1);"></div>`;
+        }
         
-        html += getStatsHtml(lang, "filtered", subcategory);
-        html += createPronFormatSections(filteredFiles);
+        // Cleaned filtered files
+        if (cleanedFilteredFiles.length > 0) {
+          html += `<div class="processing-header cleaned-header">${cleanedFilteredFiles[0].cleaned}</div>`;
+          
+          const resourceBadgesHtml = getResourceBadges(cleanedFilteredFiles);
+          const filterTags = getFilterTags(cleanedFilteredFiles);
+          const filterTagsHtml = filterTags.length > 0 
+            ? filterTags.map(tag => `<span class="filter-tag">${tag}</span>`).join("")
+            : "";
+          
+          html += `<div class="processing-tags-line">${resourceBadgesHtml}${filterTagsHtml}</div>`;
+          html += getStatsHtml(lang, "filtered", subcategory, cleanedFilteredFiles);
+          html += createPronFormatSections(cleanedFilteredFiles);
+        }
+        
         html += `</div>`;
       }
 
@@ -593,7 +687,31 @@
     return html;
   }
 
-  function getStatsHtml(lang, processing, subcategory) {
+  function getStatsHtml(lang, processing, subcategory, specificFiles) {
+    // If specific files are provided, compute stats from them
+    if (specificFiles && specificFiles.length > 0) {
+      let statsItems = [];
+      
+      // Find a file with actual token/type data (skip Zipf files which have None)
+      const fileWithStats = specificFiles.find(f => f.token_num !== null && f.type_num !== null);
+      
+      if (fileWithStats) {
+        statsItems.push({ label: "Tokens", value: fileWithStats.token_num });
+        statsItems.push({ label: "Types", value: fileWithStats.type_num });
+      }
+      
+      if (statsItems.length === 0) return "";
+      
+      let html = `<div class="inline-stats">`;
+      statsItems.forEach((item) => {
+        html += `<div class="inline-stat"><span class="stat-label">${item.label}:</span> <span class="stat-number">${formatNumber(item.value)}</span></div>`;
+      });
+      html += `</div>`;
+      return html;
+    }
+    
+    // For non-specific files, pull from the catalog data passed in files
+    // This is a fallback - we should actually pass files to all calls
     const langKey = `${normalizeLanguageName(lang.full_name)}-${lang.iso_code}`;
     const stats = statsData[langKey];
     
