@@ -1,13 +1,10 @@
 """
 Catalog builder for the FILMS dataset.
 
-Reads the release folders (one folder per GitHub release tag, with the release
-assets inside) and writes a language-first catalog.json that the website uses
+Reads the file information and writes a language-first catalog.json that the website uses
 to build its download table.
 """
 
-import argparse
-import hashlib
 import json
 import pandas as pd
 import re
@@ -16,18 +13,22 @@ from pathlib import Path
 
 from iso2full import ISO2FULL
 
-VERSION = "2.0.0"
-REPO = "elisavetas/FILMS-Dataset"
+
+V2REPOS = {
+    "1": "sarachilson/FILMS-Corpus",
+    "2": "elisavetas/FILMS-Dataset",
+}
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_RELEASES_FOLDER = SCRIPT_DIR.parents[1] / "films_v2_os2024_git_release"
+
+# DEFAULT_RELEASES_FOLDER = SCRIPT_DIR.parents[1] / "films_v2_os2024_git_release"
 DEFAULT_CATALOG_FILE = SCRIPT_DIR.parents[0] / "assets" / "catalog.json"
 
 RESOURCE_LEVELS = {
-    "very_high": "Very high resource",
-    "high": "High resource",
-    "medium": "Medium resource",
-    "low": "Low resource",
+    "Very High": "Very high resource",
+    "High": "High resource",
+    "Medium": "Medium resource",
+    "Low": "Low resource",
 }
 
 PRON_FORMATS = {
@@ -37,42 +38,40 @@ PRON_FORMATS = {
     "multi_col-phonology": "Several columns, /phonemic/ and [phonetic] transcriptions",
 }
 
-# e.g. v2.0.0-base-very-high-1, v2.0.0-ling-info-medium
+# e.g. v2.0.0-base-very-high-1, v2.0.0-ling-info-medium, v1.0.0
 RELEASE_RE = re.compile(
-    r"^v(?P<version>\d+\.\d+\.\d+)-(?P<branch>base|ling-info)"
-    r"-(?P<level>very-high|high|medium|low)(?:-\d+)?$"
+    r"^v(?P<version>\d+\.\d+\.\d+)(?:-(?P<branch>base|ling-info))?"
+    r"(?:-(?P<level>very-high|high|medium|low)(?:-\d+)?$)?"
 )
 
 # e.g. german.de.word.annotated.pron-one_col-all.filtered_by_pron.spell_checked.zipf_4.tsv
 #      korean.ko.character_bigram.raw.100000.xlsx
 FILE_RE = re.compile(
-    r"^(?P<name>[^.]+)\.(?P<iso>[^.]+)\.(?P<data_type>word|character_[a-z]+)"
+    r"^(?P<name>[^.]+)"
+    r"\.(?P<iso>[^.]+)"
+    r"\.(?P<data_type>word|character_[a-z]+)"
     r"(?:\.annotated)?"
+    r"(?P<processing_raw>\.raw)?"
+    r"(?P<cleaned>\.cleaned)?"
     r"(?:\.pron-(?P<pron>[a-z]+_col-[a-z]+))?"
-    r"\.(?P<processing>raw|filtered_by_pron)"
+    r"(?:\.filtered_by_pron)?"
     r"(?P<spell>\.spell_checked)?"
     r"(?:\.zipf_(?P<zipf>\d+))?"
     r"(?:\.(?P<cutoff>\d+))?"
-    r"\.(?P<format>tsv|xlsx)$"
+    r"\.(?P<format>txt|tsv|xlsx)$"
 )
 
-
-def sha256_of(path, chunk_size=1024 * 1024):
-    """Returns the SHA-256 checksum of a file, read in chunks."""
-    digest = hashlib.sha256()
-    with open(path, "rb") as f:
-        while chunk := f.read(chunk_size):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def parse_release(release):
     """Returns (branch, resource_level) from a release tag, or None."""
     match = RELEASE_RE.match(release)
     if not match:
-        return None
-    branch = match["branch"].replace("-", "_")
-    return branch, match["level"].replace("-", "_")
+        return None, None, None
+    version = match["version"]
+    branch = match["branch"].replace("-", "_") if match["branch"] else None
+    resource_level = match["level"].replace("-", "_") if match["level"] else None
+    return version, branch, resource_level
 
 
 def parse_filename(file):
@@ -81,117 +80,109 @@ def parse_filename(file):
     if not match:
         return None
 
-    filtered = match["processing"] == "filtered_by_pron"
-    if filtered != (match["zipf"] is not None):
-        return None
-    if not filtered and (match["pron"] or match["spell"]):
-        return None
+    processing = "raw" if match["processing_raw"] else "filtered"
+
+    iso = match["iso"]
+    cleaned = bool(match["cleaned"])
+    if cleaned and iso == "uk":
+        cleaned = "Russian excerpts manually removed"
+
     if match["pron"] and match["pron"] not in PRON_FORMATS:
         return None
 
     return {
         "name": match["name"],
-        "iso": match["iso"],
+        "iso": iso,
         "data_type": match["data_type"],
-        "processing": "filtered" if filtered else "raw",
+        "processing": processing,
         "pron_format": match["pron"],
-        "spell_checked": bool(match["spell"]) if filtered else None,
-        "zipf_min": int(match["zipf"]) if filtered else None,
+        "cleaned": cleaned,
+        "spell_checked": bool(match["spell"]),
+        "zipf_min": int(match["zipf"]) if match["zipf"] else None,
         "cutoff": int(match["cutoff"]) if match["cutoff"] else None,
-        "format": match["format"],
+        "format": "tsv" if match["format"] == "txt" else match["format"],
     }
 
 
-def get_resource_levels(raw_stats=SCRIPT_DIR.parents[0] / "assets" / "tsv" / "raw_stats.tsv",
-                        filtered_stats=SCRIPT_DIR.parents[0] / "assets" / "tsv" / "filtered_stats.tsv"):
-    resource_levels = {}
-
-    for label, file in zip(["raw", "filtered"], [raw_stats, filtered_stats]):
-
-        df = pd.read_csv(file, sep="\t", keep_default_na=False,
-                        usecols=["Language", "Resource level"])
-
-        for i, row in df.iterrows():
-            iso = row["Language"].split("-")[-1]
-            resource_levels.setdefault(iso, {})
-            resource_levels[iso][label] = row["Resource level"]
-
-    return resource_levels
-
-
-
-def collect_catalog(releases_folder, with_hashes=True):
+def collect_catalog(file_data, with_hashes=True):
     """Collects the catalog from the releases folder; returns (catalog, errors)."""
-    releases_folder = Path(releases_folder)
+
     errors = []
     languages = {}
-    seen_files = {}
 
-    resource_levels = get_resource_levels()
+    df = pd.read_csv(file_data, sep="\t", keep_default_na=False)
 
-    release_paths = sorted(p for p in releases_folder.iterdir() if p.is_dir())
-    for release_path in release_paths:
-        release = release_path.name
-        parsed_release = parse_release(release)
-        if parsed_release is None:
-            errors.append(f"Unrecognised release folder name: {release}")
+    for _, row in df.iterrows():
+        github_path = row["github_path"]
+        release, file_name = github_path.split("/")
+
+        size_bytes = row["size_bytes"]
+        sha256 = row["sha256"] if with_hashes else None
+        token_num = None if row["token_num"] == "None" else int(row["token_num"])
+        type_num = None if row["type_num"] == "None" else int(row["type_num"])
+        resource_level = row["resource_level"]
+
+        version, branch, _ = parse_release(release)
+        if version is None:
+            errors.append(f"Failed to parse release: {release}")
             continue
-        branch, _ = parsed_release
+        elif version.split(".")[0] == "1":
+            branch = "base"
 
-        files = sorted(p for p in release_path.iterdir() if p.is_file())
+        fields = parse_filename(file_name)
 
-        for position, path in enumerate(files, start=1):
-            file = path.name
-            fields = parse_filename(file)
-            if fields is None:
-                errors.append(f"{release}/{file}: file name does not match the expected pattern.")
-                continue
-            if file in seen_files:
-                errors.append(f"{file} appears in both {seen_files[file]} and {release}.")
-            seen_files[file] = release
+        if fields is None:
+            errors.append(f"Failed to parse file name: {file_name}")
+            continue
 
-            iso = fields["iso"]
-            language = languages.setdefault(iso, {
-                "iso_code": iso,
-                "full_name": ISO2FULL.get(iso, fields["name"].replace("_", " ").capitalize()),
-                # "resource_level": resource_level,
-                "branches": {},
-            })
-            # if language["resource_level"] != resource_level:
-            #     errors.append(
-            #         f"{iso} is '{language['resource_level']}' in one release but "
-            #         f"'{resource_level}' in {release}."
-            #     )
+        iso = fields["iso"]
 
-            if with_hashes:
-                print(f"[{release}] {position}/{len(files)} {file}", file=sys.stderr)
+        language = languages.setdefault(iso, {
+            "iso_code": iso,
+            "full_name": ISO2FULL.get(iso, fields["name"].replace("_", " ").capitalize()),
+            "branches": {},
+        })
 
-            entry = {
-                "file": file,
-                "processing": fields["processing"],
-                "pron_format": fields["pron_format"],
-                "spell_checked": fields["spell_checked"],
-                "zipf_min": fields["zipf_min"],
-                "cutoff": fields["cutoff"],
-                "format": fields["format"],
-                "size_bytes": path.stat().st_size,
-                "sha256": sha256_of(path) if with_hashes else None,
-                "release": release,
-                "url": f"https://github.com/{REPO}/releases/download/{release}/{file}",
-                "backup_url": None,
-                "resource_level": resource_levels.get(iso, {}).get(fields["processing"]),
-            }
-            language["branches"].setdefault(branch, {}).setdefault(
-                fields["data_type"], []
-            ).append(entry)
+        entry = {
+            "version": version,
+            "file": file_name,
+            "processing": fields["processing"],
+            "pron_format": fields["pron_format"],
+            "cleaned": fields["cleaned"],
+            "spell_checked": fields["spell_checked"],
+            "zipf_min": fields["zipf_min"],
+            "cutoff": fields["cutoff"],
+            "format": fields["format"],
+            "size_bytes": size_bytes,
+            "sha256": sha256,
+            "release": release,
+            "url": f"https://github.com/{V2REPOS[version.split('.')[0]]}/releases/download/{release}/{file_name}",
+            "backup_url": None,
+            "resource_level": resource_level,
+            "token_num": token_num,
+            "type_num": type_num
+        }
+        language["branches"].setdefault(branch, {}).setdefault(
+            fields["data_type"], []
+        ).append(entry)
+
+    def _parse_version(v):
+        return tuple(int(x) for x in v.split('.'))
 
     for language in languages.values():
         for data_types in language["branches"].values():
             for entries in data_types.values():
-                entries.sort(key=lambda e: (e["processing"], e["pron_format"] or "", e["format"], e["file"]))
+                entries.sort(key=lambda e: (e["version"], e["processing"], e["pron_format"] or "", e["format"], e["file"]), 
+                             reverse=True)
+                entries.sort(key=lambda e: (
+                            tuple(-x for x in _parse_version(e["version"])), 
+                            e["processing"], 
+                            e["pron_format"] or "", 
+                            e["format"], 
+                            e["file"]
+                        ))
 
     catalog = {
-        "version": VERSION,
         "resource_levels": RESOURCE_LEVELS,
         "pron_formats": PRON_FORMATS,
         "languages": sorted(languages.values(), key=lambda l: l["full_name"]),
@@ -207,26 +198,21 @@ def save_catalog(catalog, catalog_file):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build the FILMS dataset catalog.")
-    parser.add_argument("releases_folder", nargs="?", default=DEFAULT_RELEASES_FOLDER)
-    parser.add_argument("-o", "--output", default=DEFAULT_CATALOG_FILE)
-    parser.add_argument("--skip-hash", action="store_true", help="leave sha256 empty (much faster)")
-    args = parser.parse_args()
-
-    catalog, errors = collect_catalog(args.releases_folder, with_hashes=not args.skip_hash)
+    file_data = "scripts/file_data.tsv"
+    catalog, errors = collect_catalog(file_data, with_hashes=True)
     for error in errors:
         print(f"ERROR: {error}", file=sys.stderr)
     if errors:
         sys.exit(1)
 
-    save_catalog(catalog, args.output)
+    save_catalog(catalog, DEFAULT_CATALOG_FILE)
     total = sum(
         len(entries)
         for language in catalog["languages"]
         for data_types in language["branches"].values()
         for entries in data_types.values()
     )
-    print(f"Wrote {total} files for {len(catalog['languages'])} languages to {args.output}")
+    print(f"Wrote {total} files for {len(catalog['languages'])} languages to {DEFAULT_CATALOG_FILE}")
 
 
 if __name__ == "__main__":

@@ -22,9 +22,71 @@
               <p class="section-kicker">Data access</p>
               <h1>Download the data.</h1>
             </div>
-            <p class="section-lead">Browse and download FILMS dataset files organized by language and resource level.
-              <br/>
-              Need multiple files? Unfortunately, we're unable to provide a batch download, but you can skip ahead to the <a href="#browse-all-files" class="browse-link">file browser table</a> where you can search, filter, and download a list of links to all matching files.</p>
+            <p class="section-lead">
+              Browse and download FILMS dataset files organized by language and resource level.
+            </p>
+            <p class="section-lead">
+              Need multiple files? See our OSF project pages where you can download the whole dataset as a zip file. →
+              <br/><br/>
+              Unfortunately, we're unable to provide a batch download of specific files, but you can skip ahead to the <a href="#browse-all-files" class="browse-link">file browser table</a> where you can search, filter, and download a list of links to all matching files.
+            </p>
+            <div class="osf-buttons">
+              <!-- OSF icon from https://dashboardicons.com/icons/external/simpleicons/osf -->
+              <a href="https://osf.io/rd7p6/" target="_blank" class="osf-btn">
+                <img src="assets/img/osf-dark.svg" alt="OSF" class="osf-btn-logo" title="OSF icon from dashboardicons.com">
+                <span class="osf-btn-text"><strong>OSF</strong> General FILMS Page</span>
+              </a>
+              <a href="https://osf.io/5gf2d/" target="_blank" class="osf-btn">
+                <img src="assets/img/osf-dark.svg" alt="OSF" class="osf-btn-logo" title="OSF icon from dashboardicons.com">
+                <span class="osf-btn-text"><strong>OSF</strong> V2 Main/Base Dataset</span>
+              </a>
+              <a href="https://osf.io/gbr9d/" target="_blank" class="osf-btn">
+                <img src="assets/img/osf-dark.svg" alt="OSF" class="osf-btn-logo" title="OSF icon from dashboardicons.com">
+                <span class="osf-btn-text"><strong>OSF</strong> V2 Annotated Dataset</span>
+              </a>
+              <a href="https://osf.io/2xps5/" target="_blank" class="osf-btn">
+                <img src="assets/img/osf-dark.svg" alt="OSF" class="osf-btn-logo" title="OSF icon from dashboardicons.com">
+                <span class="osf-btn-text"><strong>OSF</strong> V1 Dataset</span>
+              </a>
+            </div>
+
+          </div>
+
+          <div class="info-paragraph">
+            <h2>Dataset Versions</h2>
+            <p class="info-description">
+              The latest version of the dataset is <b>v2.0.0</b>. Version 1.0.0 is preserved for reproducibility and future reference, ensuring continued access for researchers who have used, cited, or wish to consult this version, including those who may no longer retain a local copy. For new projects, consider using v2.0.0 which includes more languages, more pronunciation entries, and updated filtering.</p>
+          </div>
+
+          <div class="info-paragraph">
+            <h2>Resource Levels</h2>
+            <p class="info-description">Datasets are categorized according to the number of tokens they contain. Larger datasets (High and Very High) yield more robust and reliable frequency estimates.</p>
+            <div class="resource-levels-grid">
+              <div class="resource-level-card resource-very_high">
+                <div class="level-label">Very High</div>
+                <div class="level-definition">More than 30 million tokens</div>
+                <hr style="margin: 6px 0; border: none; border-top: 1px solid var(--line);">
+                <div class="level-definition">Highly robust frequency estimates</div>
+              </div>
+              <div class="resource-level-card resource-high">
+                <div class="level-label">High</div>
+                <div class="level-definition">More than 16 million tokens</div>
+                <hr style="margin: 6px 0; border: none; border-top: 1px solid var(--line);">
+                <div class="level-definition">Highly robust frequency estimates</div>
+              </div>
+              <div class="resource-level-card resource-medium">
+                <div class="level-label">Medium</div>
+                <div class="level-definition">1–16 million tokens</div>
+                <hr style="margin: 6px 0; border: none; border-top: 1px solid var(--line);">
+                <div class="level-definition">Reliable estimates for high-frequency words, but less reliable for low-frequency words</div>
+              </div>
+              <div class="resource-level-card resource-low">
+                <div class="level-label">Low</div>
+                <div class="level-definition">Less than 1 million tokens</div>
+                <hr style="margin: 6px 0; border: none; border-top: 1px solid var(--line);">
+                <div class="level-definition">Limited frequency estimates that are to be used with caution</div>
+              </div>
+            </div>
           </div>
 
           <div class="browser-controls">
@@ -42,10 +104,10 @@
                 <label for="filter-resource">Filter by resource level:</label>
                 <select id="filter-resource">
                   <option value="">All levels</option>
-                  <option value="very_high">Very high</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
+                  <option value="very_high">Very high (more than 30 mil. tokens)</option>
+                  <option value="high">High (more than 16 mil. tokens)</option>
+                  <option value="medium">Medium (1-16 mil. tokens)</option>
+                  <option value="low">Low (less than 1 mil. tokens)</option>
                 </select>
               </div>
             </div>
@@ -82,7 +144,12 @@
             <!-- Filter Panel -->
             <div id="filters-panel" style="display: none; background: rgba(139, 111, 71, 0.05); padding: 16px; border-radius: 6px; margin-bottom: 16px; gap: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
               <div>
-                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Language</label>
+                <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; color: var(--muted); text-transform: uppercase;">Version</label>
+                <select id="filter-version" style="width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px;">
+                  <option value="">All versions</option>
+                </select>
+              </div>
+              <div>
                 <div id="filter-language-checkboxes" style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto;">
                 </div>
               </div>
@@ -166,6 +233,7 @@
                   <tr>
                     <th style="width: 30px;"><input type="checkbox" id="select-all-header" style="cursor: pointer;"></th>
                     <th>Language</th>
+                    <th>Version</th>
                     <th>File name</th>
                     <th>Data type</th>
                     <th>Processing</th>
