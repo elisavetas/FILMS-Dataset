@@ -1,0 +1,22 @@
+TY  - UNPB
+TI  - FILMS: A Multilingual Word Frequency Dataset Based on Film Subtitles with Pronunciation Transcriptions
+AU  - Sineva, Elizaveta
+AU  - Chilson, Sara
+AU  - Schmalz, Xenia
+PY  - 2026
+DA  - 2026/12/22
+PB  - PsyArXiv
+DB  - PsyArXiv
+DO  - 10.31234/rvmzk
+UR  - https://www.psyarxiv.org/preprint/rvmzk
+AB  - Word frequency plays an important role in diverse areas of psychology research, such as reading, memory, and word processing, with researchers traditionally relying on existing word-frequency datasets for their investigations. However, not all datasets are created equal, and factors such as data source and language domain can significantly impact research outcomes. This is particularly problematic for cross-linguistic research, where experimental material needs to be comparable across languages. Frequency databases derived from written texts have limitations in their representation of everyday language use, since people speak differently than they write. Recent research highlights the effectiveness of word frequency data derived from movie subtitles, particularly for datasets exceeding 16 million words. Building on these findings, this paper introduces the multilingual word-frequency lists FILMS (Word Frequency IPA MultiLingual Subtitles Dataset), comprising 94 language subsets derived from open-source subtitles. In addition to word frequencies, FILMS includes character n-gram frequencies, pronunciation information, and linguistic and morphological information when possible. We provide a comprehensive account of the motivation and methodology underlying the dataset, its data sources and composition, its statistical properties, and potential directions for future development. The goal of this project is to offer a dataset tailored to research in the field of psychology.
+KW  - word frequency
+KW  - lexical decision
+KW  - subtitles
+KW  - Zipf scale
+KW  - phonetic transcription
+KW  - Cognitive Psychology
+KW  - Educational Psychology
+KW  - Computational Linguistics
+KW  - Psycholinguistics and Neurolinguistics
+ER  - 
