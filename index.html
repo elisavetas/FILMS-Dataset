@@ -9,6 +9,7 @@
     <meta name="description" content="The FILMS word frequency dataset. Explore available data, documentation, visualizations, and citation guidance.">
     <title>FILMS | Word Frequency Dataset</title>
     <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="assets/js/main.js" defer></script>
   </head>
   <body>
@@ -66,20 +67,67 @@
               <p class="section-kicker">Explore</p>
               <h2>See the data.</h2>
             </div>
-            <p class="section-lead">The dataset is distributed as a GitHub Release asset, which this page does not load for in-browser charts.</p>
+            <p class="section-lead">Compare raw and filtered dataset statistics across languages and n-gram types.</p>
           </div>
           <div class="visuals-layout">
             <article class="chart-card">
-              <h3 id="chart-title">Charts unavailable</h3>
-              <p id="chart-subtitle">Download the dataset from the Data page to explore its values.</p>
-              <div class="chart-placeholder" id="chart-message" role="status">
-                <p>Release assets cannot be loaded by this page's browser-based chart. No sample or illustrative data is shown.</p>
+              <div style="margin-bottom: 20px; display: grid; gap: 16px;">
+                <!-- Language Selection -->
+                <div>
+                  <label style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">Select Languages:</label>
+                  <div id="language-checkboxes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; max-height: 200px; overflow-y: auto; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface);">
+                    <p style="grid-column: 1 / -1; color: var(--muted); font-size: 12px; margin: 0;">Loading languages...</p>
+                  </div>
+                </div>
+
+                <!-- Options Row -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                  <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Data Type:</label>
+                    <select id="data-type-select" style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px;">
+                      <option value="filtered">Filtered only</option>
+                      <option value="raw">Raw only</option>
+                      <option value="compare">Compare raw vs filtered</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Display:</label>
+                    <select id="display-select" style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px;">
+                      <option value="tokens">Tokens only</option>
+                      <option value="types">Types only</option>
+                      <option value="both">Tokens vs Types</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">N-gram Type:</label>
+                    <select id="metric-select" style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px;">
+                      <option value="word">Word</option>
+                      <option value="char-unigram">Character Unigrams</option>
+                      <option value="char-bigram">Character Bigrams</option>
+                      <option value="char-trigram">Character Trigrams</option>
+                      <option value="char-quadgram">Character Quadgrams</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-              <div id="numeric-chart" hidden></div>
+
+              <div id="chart-container" style="position: relative; height: 600px;">
+                <canvas id="stats-chart"></canvas>
+              </div>
+              <p id="chart-info" style="margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center;">Loading chart...</p>
             </article>
             <aside class="chart-aside">
-              <h3>About these charts</h3>
-              <p>Use the downloaded source data for analysis. Any future charts must describe verified dataset values and not replace the documented methodology or source data.</p>
+              <h3>About this visualization</h3>
+              <p>Compare language statistics across the FILMS dataset. Select one or multiple languages to explore word frequencies and character n-gram distributions.</p>
+              <ul style="font-size: 14px; line-height: 1.6; margin-top: 12px;">
+                <li><strong>Tokens</strong>: Total count of occurrences</li>
+                <li><strong>Types</strong>: Count of unique items</li>
+                <li><strong>Raw</strong>: Original unprocessed data</li>
+                <li><strong>Filtered</strong>: Cleaned and preprocessed data</li>
+                <li><strong>N-grams</strong>: Character-level sequences</li>
+              </ul>
             </aside>
           </div>
         </div>
@@ -105,33 +153,15 @@
               <label for="citation-ris">RIS</label>
 
               <div class="citation-panel" id="citation-panel-apa" role="region" aria-label="APA citation">
-                <pre><code id="citation-text-apa">Sineva, E., Chilson, S., &amp; Schmalz, X. (2026). FILMS: Word Frequency IPA MultiLingual Subtitles Dataset (Version 2.0.0) [Dataset]. https://doi.org/10.17605/OSF.IO/RD7P6</code></pre>
+                <pre><code id="citation-text-apa">Loading citation...</code></pre>
                 <button class="button secondary citation-copy" type="button" data-copy-target="citation-text-apa" data-format="APA">Copy APA</button>
               </div>
               <div class="citation-panel" id="citation-panel-bibtex" role="region" aria-label="BibTeX citation">
-                <pre><code id="citation-text-bibtex">@misc{Sineva2026FILMS,
-    author = {Sineva, Elizaveta and Chilson, Sara and Schmalz, Xenia},
-    title = {% raw %}{{FILMS: Word Frequency IPA MultiLingual Subtitles Dataset}}{% endraw %},
-    year = {2026},
-    howpublished = {Dataset},
-    version = {2.0.0},
-    doi = {10.17605/OSF.IO/RD7P6},
-    url = {https://elisavetas.github.io/FILMS-Dataset/}
-  }</code></pre>
+                <pre><code id="citation-text-bibtex">Loading citation...</code></pre>
                 <button class="button secondary citation-copy" type="button" data-copy-target="citation-text-bibtex" data-format="BibTeX">Copy BibTeX</button>
               </div>
               <div class="citation-panel" id="citation-panel-ris" role="region" aria-label="RIS citation">
-                <pre><code id="citation-text-ris">TY  - DATA
-AU  - Sineva, Elizaveta
-AU  - Chilson, Sara
-AU  - Schmalz, Xenia
-PY  - 2026
-DA  - 2026/09/02
-TI  - FILMS: Word Frequency IPA MultiLingual Subtitles Dataset
-ET  - 2.0.0
-DO  - 10.17605/OSF.IO/RD7P6
-UR  - https://elisavetas.github.io/FILMS-Dataset/
-ER  -</code></pre>
+                <pre><code id="citation-text-ris">Loading citation...</code></pre>
                 <button class="button secondary citation-copy" type="button" data-copy-target="citation-text-ris" data-format="RIS">Copy RIS</button>
               </div>
             </fieldset>

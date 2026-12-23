@@ -1063,5 +1063,451 @@
   if (document.getElementById("language-cards-container")) {
     loadCatalog();
   }
+
+  // Citation Loader
+  async function loadCitations() {
+    try {
+      // Load APA file
+      const apaResponse = await fetch(createAssetUrl("assets/citations/psyarxiv-rvmzk.apa.txt"));
+      const apaText = await apaResponse.text();
+
+      // Load BIB file
+      const bibResponse = await fetch(createAssetUrl("assets/citations/psyarxiv-rvmzk.bib"));
+      const bibText = await bibResponse.text();
+
+      // Load RIS file
+      const risResponse = await fetch(createAssetUrl("assets/citations/psyarxiv-rvmzk.ris"));
+      const risText = await risResponse.text();
+
+      // Update APA citation panel
+      const apaCitationElement = document.getElementById("citation-text-apa");
+      if (apaCitationElement) {
+        apaCitationElement.textContent = apaText;
+      }
+
+      // Update BibTeX citation panel
+      const bibtexCitationElement = document.getElementById("citation-text-bibtex");
+      if (bibtexCitationElement) {
+        bibtexCitationElement.textContent = bibText;
+      }
+
+      // Update RIS citation panel
+      const risCitationElement = document.getElementById("citation-text-ris");
+      if (risCitationElement) {
+        risCitationElement.textContent = risText;
+      }
+    } catch (error) {
+      console.error("Error loading citations:", error);
+    }
+  }
+
+  // Load citations when page loads
+  if (document.getElementById("citation-text-apa") || document.getElementById("citation-text-bibtex") || document.getElementById("citation-text-ris")) {
+    loadCitations();
+  }
+
+  // Statistics Visualization
+  let statsChart = null;
+  const rawStatsData = {};
+  const filteredStatsData = {};
+  let selectedLanguages = new Set();
+
+  // Site color palette
+  const siteColors = {
+    green: "rgba(107, 84, 53, 0.8)",      // --green-dark
+    gold: "rgba(212, 165, 116, 0.8)",     // --gold
+    ink: "rgba(61, 40, 23, 0.8)",         // --ink
+    muted: "rgba(139, 115, 85, 0.6)"      // --muted
+  };
+
+  async function loadStatsVisualization() {
+    try {
+      // Load raw stats
+      const rawResponse = await fetch(createAssetUrl("assets/tsv/raw_stats_v2.tsv"));
+      const rawText = await rawResponse.text();
+      parseStatsData(rawText, rawStatsData);
+
+      // Load filtered stats
+      const filteredResponse = await fetch(createAssetUrl("assets/tsv/filtered_stats_v2.tsv"));
+      const filteredText = await filteredResponse.text();
+      parseStatsData(filteredText, filteredStatsData);
+
+      // Populate language checkboxes with all languages pre-selected
+      const languages = Object.keys(rawStatsData).sort();
+      selectedLanguages = new Set(languages);
+      populateLanguageCheckboxes(languages);
+
+      // Setup event listeners
+      const checkboxes = document.querySelectorAll(".language-checkbox");
+      checkboxes.forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          if (e.target.checked) {
+            selectedLanguages.add(e.target.value);
+          } else {
+            selectedLanguages.delete(e.target.value);
+          }
+          updateChart();
+        });
+      });
+
+      document.getElementById("data-type-select")?.addEventListener("change", updateChart);
+      document.getElementById("display-select")?.addEventListener("change", updateChart);
+      document.getElementById("metric-select")?.addEventListener("change", updateChart);
+
+      // Initial chart draw
+      updateChart();
+    } catch (error) {
+      console.error("Error loading stats:", error);
+      const info = document.getElementById("chart-info");
+      if (info) info.textContent = "Error loading statistics data.";
+    }
+  }
+
+  function populateLanguageCheckboxes(languages) {
+    const container = document.getElementById("language-checkboxes");
+    if (!container) return;
+
+    container.innerHTML = "";
+    languages.forEach(lang => {
+      const label = document.createElement("label");
+      label.style.cssText = "display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px;";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = lang;
+      checkbox.className = "language-checkbox";
+      checkbox.checked = true;
+
+      const span = document.createElement("span");
+      span.textContent = lang.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase());
+
+      label.appendChild(checkbox);
+      label.appendChild(span);
+      container.appendChild(label);
+    });
+  }
+
+  function parseStatsData(tsvData, outputObj) {
+    const lines = tsvData.trim().split("\n");
+    const headers = lines[0].split("\t");
+
+    for (let i = 1; i < lines.length; i++) {
+      const values = lines[i].split("\t");
+      const language = values[0];
+
+      outputObj[language] = {};
+      headers.forEach((header, idx) => {
+        const value = values[idx];
+        outputObj[language][header] = isNaN(value) ? value : (value === "" ? null : parseInt(value, 10));
+      });
+    }
+  }
+
+  function getMetricsForType(metric, language, statsObj) {
+    const data = statsObj[language];
+    if (!data) return { tokens: 0, types: 0 };
+
+    const metricMap = {
+      "word": {
+        tokens: "Word token number",
+        types: "Word type number"
+      },
+      "char-unigram": {
+        tokens: "Character unigram token number",
+        types: "Character unigram type number"
+      },
+      "char-bigram": {
+        tokens: "Character bigram token number",
+        types: "Character bigram type number"
+      },
+      "char-trigram": {
+        tokens: "Character trigram token number",
+        types: "Character trigram type number"
+      },
+      "char-quadgram": {
+        tokens: "Character quadgram token number",
+        types: "Character quadgram type number"
+      }
+    };
+
+    const mapping = metricMap[metric];
+    if (!mapping) return { tokens: 0, types: 0 };
+
+    return {
+      tokens: data[mapping.tokens] || 0,
+      types: data[mapping.types] || 0
+    };
+  }
+
+  function updateChart() {
+    const dataTypeSelect = document.getElementById("data-type-select");
+    const displaySelect = document.getElementById("display-select");
+    const metricSelect = document.getElementById("metric-select");
+    const canvas = document.getElementById("stats-chart");
+    const info = document.getElementById("chart-info");
+
+    if (!dataTypeSelect || !displaySelect || !metricSelect || !canvas) return;
+    if (selectedLanguages.size === 0) {
+      if (info) info.textContent = "Select at least one language to view statistics.";
+      return;
+    }
+
+    const dataType = dataTypeSelect.value;
+    const display = displaySelect.value;
+    const metric = metricSelect.value;
+
+    const metricLabels = {
+      "word": "Word",
+      "char-unigram": "Character Unigrams",
+      "char-bigram": "Character Bigrams",
+      "char-trigram": "Character Trigrams",
+      "char-quadgram": "Character Quadgrams"
+    };
+
+    const ctx = canvas.getContext("2d");
+
+    if (statsChart) {
+      statsChart.destroy();
+    }
+
+    // Sort selected languages for consistent display
+    const languages = Array.from(selectedLanguages).sort();
+    const languageLabels = languages.map(lang => lang.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()));
+
+    let chartData = {
+      labels: languageLabels,
+      datasets: []
+    };
+
+    // Helper to get all metrics for languages
+    const getLanguageMetrics = (statsObj) => {
+      return languages.map(lang => {
+        const metrics = getMetricsForType(metric, lang, statsObj);
+        return metrics;
+      });
+    };
+
+    // Build datasets based on display and dataType options
+    if (display === "tokens") {
+      if (dataType === "filtered") {
+        const metrics = getLanguageMetrics(filteredStatsData);
+        chartData.datasets.push({
+          label: "Filtered",
+          data: metrics.map(m => m.tokens),
+          backgroundColor: siteColors.green,
+          borderColor: siteColors.green,
+          borderWidth: 1
+        });
+      } else if (dataType === "raw") {
+        const metrics = getLanguageMetrics(rawStatsData);
+        chartData.datasets.push({
+          label: "Raw",
+          data: metrics.map(m => m.tokens),
+          backgroundColor: siteColors.gold,
+          borderColor: siteColors.gold,
+          borderWidth: 1
+        });
+      } else {
+        // compare
+        const rawMetrics = getLanguageMetrics(rawStatsData);
+        const filteredMetrics = getLanguageMetrics(filteredStatsData);
+        chartData.datasets.push({
+          label: "Raw",
+          data: rawMetrics.map(m => m.tokens),
+          backgroundColor: siteColors.gold,
+          borderColor: siteColors.gold,
+          borderWidth: 1
+        });
+        chartData.datasets.push({
+          label: "Filtered",
+          data: filteredMetrics.map(m => m.tokens),
+          backgroundColor: siteColors.green,
+          borderColor: siteColors.green,
+          borderWidth: 1
+        });
+      }
+    } else if (display === "types") {
+      if (dataType === "filtered") {
+        const metrics = getLanguageMetrics(filteredStatsData);
+        chartData.datasets.push({
+          label: "Filtered",
+          data: metrics.map(m => m.types),
+          backgroundColor: siteColors.green,
+          borderColor: siteColors.green,
+          borderWidth: 1
+        });
+      } else if (dataType === "raw") {
+        const metrics = getLanguageMetrics(rawStatsData);
+        chartData.datasets.push({
+          label: "Raw",
+          data: metrics.map(m => m.types),
+          backgroundColor: siteColors.gold,
+          borderColor: siteColors.gold,
+          borderWidth: 1
+        });
+      } else {
+        // compare
+        const rawMetrics = getLanguageMetrics(rawStatsData);
+        const filteredMetrics = getLanguageMetrics(filteredStatsData);
+        chartData.datasets.push({
+          label: "Raw",
+          data: rawMetrics.map(m => m.types),
+          backgroundColor: siteColors.gold,
+          borderColor: siteColors.gold,
+          borderWidth: 1
+        });
+        chartData.datasets.push({
+          label: "Filtered",
+          data: filteredMetrics.map(m => m.types),
+          backgroundColor: siteColors.green,
+          borderColor: siteColors.green,
+          borderWidth: 1
+        });
+      }
+    } else {
+      // both: tokens vs types - need to restructure labels
+      // For "both", we show each language with two bars (tokens and types)
+      const colorTokens = siteColors.green;
+      const colorTypes = siteColors.muted;
+
+      if (dataType === "filtered") {
+        const metrics = getLanguageMetrics(filteredStatsData);
+        chartData.datasets.push({
+          label: "Tokens",
+          data: metrics.map(m => m.tokens),
+          backgroundColor: colorTokens,
+          borderColor: colorTokens,
+          borderWidth: 1
+        });
+        chartData.datasets.push({
+          label: "Types",
+          data: metrics.map(m => m.types),
+          backgroundColor: colorTypes,
+          borderColor: colorTypes,
+          borderWidth: 1
+        });
+      } else if (dataType === "raw") {
+        const metrics = getLanguageMetrics(rawStatsData);
+        chartData.datasets.push({
+          label: "Tokens",
+          data: metrics.map(m => m.tokens),
+          backgroundColor: colorTokens,
+          borderColor: colorTokens,
+          borderWidth: 1
+        });
+        chartData.datasets.push({
+          label: "Types",
+          data: metrics.map(m => m.types),
+          backgroundColor: colorTypes,
+          borderColor: colorTypes,
+          borderWidth: 1
+        });
+      } else {
+        // compare: raw tokens, raw types, filtered tokens, filtered types
+        const rawMetrics = getLanguageMetrics(rawStatsData);
+        const filteredMetrics = getLanguageMetrics(filteredStatsData);
+        chartData.datasets.push({
+          label: "Raw Tokens",
+          data: rawMetrics.map(m => m.tokens),
+          backgroundColor: siteColors.gold,
+          borderColor: siteColors.gold,
+          borderWidth: 1
+        });
+        chartData.datasets.push({
+          label: "Raw Types",
+          data: rawMetrics.map(m => m.types),
+          backgroundColor: "rgba(212, 165, 116, 0.4)",
+          borderColor: siteColors.gold,
+          borderWidth: 1
+        });
+        chartData.datasets.push({
+          label: "Filtered Tokens",
+          data: filteredMetrics.map(m => m.tokens),
+          backgroundColor: siteColors.green,
+          borderColor: siteColors.green,
+          borderWidth: 1
+        });
+        chartData.datasets.push({
+          label: "Filtered Types",
+          data: filteredMetrics.map(m => m.types),
+          backgroundColor: "rgba(107, 84, 53, 0.4)",
+          borderColor: siteColors.green,
+          borderWidth: 1
+        });
+      }
+    }
+
+    statsChart = new Chart(ctx, {
+      type: "bar",
+      data: chartData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: "top",
+            labels: {
+              color: siteColors.ink,
+              font: { size: 12, weight: "600" }
+            }
+          },
+          title: {
+            display: true,
+            text: `${metricLabels[metric]} Statistics (${languages.length} ${languages.length === 1 ? "language" : "languages"})`,
+            color: siteColors.ink,
+            font: { size: 14, weight: "600" }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              color: siteColors.muted,
+              callback: function(value) {
+                if (typeof value === "number") {
+                  return value.toLocaleString();
+                }
+                return value;
+              }
+            },
+            grid: {
+              color: "rgba(139, 115, 85, 0.1)"
+            }
+          },
+          x: {
+            ticks: {
+              color: siteColors.muted,
+              maxRotation: 90,
+              minRotation: 0,
+              font: { size: 11 }
+            },
+            grid: {
+              display: false
+            }
+          }
+        }
+      }
+    });
+
+    // Update info text - show statistics for each language
+    if (info) {
+      let infoText = `${languages.length} language(s) selected`;
+      if (languages.length <= 5) {
+        const rawMetrics = getLanguageMetrics(rawStatsData);
+        const filteredMetrics = getLanguageMetrics(filteredStatsData);
+        const summaries = languages.map((lang, idx) => {
+          return `${lang}: ${filteredMetrics[idx].tokens.toLocaleString()} tokens, ${filteredMetrics[idx].types.toLocaleString()} types`;
+        });
+        infoText = summaries.join(" | ");
+      }
+      info.textContent = infoText;
+    }
+  }
+
+  // Load stats visualization on index page
+  if (document.getElementById("language-checkboxes")) {
+    loadStatsVisualization();
+  }
 })();
 

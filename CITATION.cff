@@ -55,28 +55,28 @@ keywords:
   - "Zipf scale"
   - "phonetic transcription"
 
-# Paper citation for the dataset (not available yet)
-# preferred-citation:
-#   type: article
-#   title: "FILMS: A Multilingual Word Frequency Dataset Based on Film Subtitles with Pronunciation Transcriptions"
-#   authors:
-#     - family-names: "Sineva"
-#       given-names: "Elizaveta"
-#       orcid: "https://orcid.org/0009-0008-3905-5400"
-#       affiliation: "Self-Learning Systems Lab, University of Cologne, Cologne, Germany"
+# Paper citation for the dataset
+preferred-citation:
+  type: unpublished
+  title: "FILMS: A Multilingual Word Frequency Dataset Based on Film Subtitles with Pronunciation Transcriptions"
+  authors:
+    - family-names: "Sineva"
+      given-names: "Elizaveta"
+      orcid: "https://orcid.org/0009-0008-3905-5400"
+      affiliation: "Self-Learning Systems Lab, University of Cologne, Cologne, Germany"
 
-#     - family-names: "Chilson"
-#       given-names: "Sara"
-#       orcid: "https://orcid.org/0009-0001-1755-8110"
-#       affiliation: "LMU Klinikum, LMU Munich, Munich, Germany"
+    - family-names: "Chilson"
+      given-names: "Sara"
+      orcid: "https://orcid.org/0009-0001-1755-8110"
+      affiliation: "LMU Klinikum, LMU Munich, Munich, Germany"
 
-#     - family-names: "Schmalz"
-#       given-names: "Xenia"
-#       orcid: "https://orcid.org/0000-0002-3365-257X"
-#       affiliation: "Dresden University of Technology, Dresden, Germany"
-#   journal: "[Journal name]"
-#   year: [YYYY]
-#   volume: [Volume]
-#   start: [First page]
-#   end: [Last page]
-#   doi: "[10.xxxx/xxxxx]"
+    - family-names: "Schmalz"
+      given-names: "Xenia"
+      orcid: "https://orcid.org/0000-0002-3365-257X"
+      affiliation: "Dresden University of Technology, Dresden, Germany"
+  journal: "PsyArXiv"
+  year: 2026
+  # volume: [Volume]
+  # start: [First page]
+  # end: [Last page]
+  doi: "10.31234/rvmzk"
